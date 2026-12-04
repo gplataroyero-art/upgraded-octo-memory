@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiki Blog | Memoria, Motivación y Pensamiento</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef4ff;
+      --text: #1f2937;
+      --muted: #5f6b7a;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #0f766e;
+      --warm: #b45309;
+      --border: #dbe4f0;
+      --shadow: 0 10px 30px rgba(29, 78, 216, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 220px);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--primary); }
+    .wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+    .hero {
+      padding: 4.5rem 0 2.5rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: .35rem .75rem;
+      border-radius: 999px;
+      background: rgba(29,78,216,.1);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: .85rem;
+      letter-spacing: .02em;
+    }
+    h1, h2, h3, h4 { line-height: 1.25; margin-top: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: .9rem 0 1rem; max-width: 900px; }
+    .lead { font-size: 1.1rem; color: #334155; max-width: 850px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.5rem;
+      align-items: stretch;
+      margin-top: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+    .stat {
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.05rem; color: var(--primary-dark); }
+    .stat span { font-size: .88rem; color: var(--muted); }
+    nav.toc {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(245,247,251,.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(219,228,240,.7);
+      border-bottom: 1px solid rgba(219,228,240,.7);
+    }
+    .toc .wrap { display: flex; gap: .5rem; flex-wrap: wrap; padding: .75rem 0; }
+    .toc a {
+      text-decoration: none; font-size: .9rem; color: #334155;
+      padding: .45rem .75rem; border-radius: 999px; white-space: nowrap;
+    }
+    .toc a:hover { background: #dbeafe; color: var(--primary-dark); }
+    main { padding: 2rem 0 4rem; }
+    section { margin: 2rem 0; }
+    .section-title {
+      display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem;
+    }
+    .badge {
+      width: 2.2rem; height: 2.2rem; border-radius: 10px;
+      display: inline-grid; place-items: center; font-weight: 800; color: white;
+      background: var(--primary); flex: 0 0 auto;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .process-card h3 { margin-bottom: .35rem; }
+    .pill {
+      display: inline-block; font-size: .78rem; font-weight: 700; padding: .2rem .55rem;
+      border-radius: 999px; margin-bottom: .7rem;
+    }
+    .pill.basic { background: #dbeafe; color: #1e40af; }
+    .pill.activator { background: #ffedd5; color: #9a3412; }
+    .pill.superior { background: #ccfbf1; color: #115e59; }
+    ul.clean { padding-left: 1.2rem; margin: .5rem 0 0; }
+    .callout {
+      padding: 1rem 1.1rem; border-radius: 14px; border-left: 5px solid var(--primary);
+      background: #eff6ff; margin: 1rem 0;
+    }
+    .callout.warn { border-left-color: var(--warm); background: #fff7ed; }
+    .callout.good { border-left-color: var(--accent); background: #f0fdfa; }
+    .handwritten {
+      background: #fffdf7;
+      border: 1px solid #eadfca;
+      border-radius: 14px;
+      padding: 1.5rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      box-shadow: inset 0 0 0 1px rgba(180,83,9,.05);
+    }
+    .handwritten p { margin: 0 0 1rem; }
+    .handwritten p:last-child { margin-bottom: 0; }
+    .signature { margin-top: 1rem; font-style: italic; color: #7c5b2f; }
+    .graphic {
+      width: 100%; height: auto; border: 1px solid var(--border);
+      border-radius: 14px; background: #fff;
+    }
+    .caption { font-size: .9rem; color: var(--muted); margin-top: .5rem; }
+    .case {
+      border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; background: #fbfdff;
+    }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+    .steps li {
+      counter-increment: step; padding-left: 3rem; position: relative; margin: .9rem 0;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute; left: 0; top: 0; width: 2rem; height: 2rem;
+      border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .activity {
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem;
+    }
+    .question-box { margin-top: 1rem; padding: 1rem; background: #fff; border-radius: 14px; border: 1px solid var(--border); }
+    .options { display: grid; gap: .6rem; margin-top: .8rem; }
+    .opt {
+      text-align: left; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #cbd5e1;
+      background: #fff; cursor: pointer; font: inherit;
+    }
+    .opt:hover { border-color: var(--primary); background: #eff6ff; }
+    .opt.correct { background: #ecfdf5; border-color: #10b981; }
+    .opt.wrong { background: #fef2f2; border-color: #ef4444; }
+    .feedback { min-height: 1.6em; margin-top: .75rem; font-weight: 600; }
+    .controls { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+    button.primary, button.secondary {
+      padding: .75rem 1rem; border-radius: 10px; border: 0; font: inherit; cursor: pointer; font-weight: 700;
+    }
+    button.primary { background: var(--primary); color: white; }
+    button.primary:hover { background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: #0f172a; }
+    .meter { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: .75rem; }
+    .meter > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2563eb, #0f766e); transition: width .3s; }
+    .video-shell {
+      background: #0f172a; color: #e2e8f0; border-radius: 16px; padding: 1rem; overflow: hidden;
+    }
+    .video-screen {
+      aspect-ratio: 16/9; border-radius: 12px; background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      display: grid; place-items: center; padding: 2rem; text-align: center; position: relative;
+    }
+    .video-screen h3 { font-size: clamp(1.3rem, 3vw, 2.2rem); margin: .5rem 0; color: white; }
+    .video-screen p { max-width: 700px; margin: 0 auto; font-size: 1.02rem; }
+    .video-kicker { color: #bfdbfe; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+    .video-progress { height: 6px; background: rgba(255,255,255,.2); border-radius: 999px; margin-top: 1rem; overflow: hidden; }
+    .video-progress span { display: block; height: 100%; width: 0; background: #93c5fd; transition: width .25s linear; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .8rem; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+    th { background: #eff6ff; color: #1e3a8a; }
+    .refs li { margin-bottom: .65rem; }
+    footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .92rem; }
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      nav.toc, .controls, button { display: none !important; }
+      body { background: white; }
+      .card, .activity, .case { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Procesos Psicológicos · Recurso digital</span>
+      <h1>Memoria, Motivación y Pensamiento: integración de los procesos psicológicos en la vida diaria</h1>
+      <p class="lead">Este blog/wiki académica analiza la relación entre un proceso psicológico básico (memoria), un proceso activador de la conducta humana (motivación) y un proceso psicológico superior (pensamiento). El recurso muestra cómo su interacción permite comprender, explicar e intervenir en situaciones cotidianas y en el ejercicio profesional de la psicología.</p>
+      <div class="hero-grid">
+        <div class="card">
+          <h2>Introducción al desafío</h2>
+          <p>Comprender la conducta humana exige mirar los procesos psicológicos como un sistema integrado. La memoria aporta información y experiencia; la motivación orienta la energía y la dirección de la conducta; el pensamiento organiza, analiza y transforma esa información para tomar decisiones. En esta wiki se propone un recorrido conceptual, reflexivo e interactivo para evidenciar esa integración.</p>
+          <div class="callout good">
+            <strong>Objetivo del recurso:</strong> analizar la interdependencia entre memoria, motivación y pensamiento, y demostrar su aplicación en una tarea cognitiva de alto nivel mediante contenidos teóricos, gráficos, una actividad interactiva y una reflexión final.
+          </div>
+        </div>
+        <div class="card">
+          <h2>Procesos seleccionados</h2>
+          <div class="stat-grid">
+            <div class="stat"><strong>Memoria</strong><span>Proceso básico</span></div>
+            <div class="stat"><strong>Motivación</strong><span>Activador conductual</span></div>
+            <div class="stat"><strong>Pensamiento</strong><span>Proceso superior</span></div>
+          </div>
+          <p style="margin-top:1rem; color:var(--muted); font-size:.95rem;">La selección permite observar cómo la información almacenada, la energía dirigida a metas y la elaboración cognitiva se articulan en el aprendizaje, la toma de decisiones y la resolución de problemas.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Tabla de contenido">
+    <div class="wrap">
+      <a href="#generalidades">Generalidades</a>
+      <a href="#reflexion">Reflexión</a>
+      <a href="#integracion">Integración</a>
+      <a href="#caso">Caso práctico</a>
+      <a href="#graficos">Gráficos</a>
+      <a href="#actividad">Actividad interactiva</a>
+      <a href="#video">Video</a>
+      <a href="#conclusiones">Conclusiones</a>
+      <a href="#referencias">Referencias</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="generalidades">
+      <div class="section-title"><span class="badge">1</span><h2>Generalidades de los procesos psicológicos elegidos</h2></div>
+      <div class="grid-3">
+        <article class="card process-card">
+          <span class="pill basic">Proceso básico</span>
+          <h3>Memoria</h3>
+          <p>La memoria es el proceso psicológico básico que permite codificar, almacenar y recuperar información. Gracias a ella, las experiencias previas se convierten en aprendizaje, orientación y base para la acción. Ballesteros (2014) señala que las habilidades cognitivas básicas, entre ellas la memoria, son fundamentales para el funcionamiento mental y se relacionan con el desempeño cotidiano.</p>
+          <ul class="clean">
+            <li><strong>Función:</strong> registrar, conservar y evocar información.</li>
+            <li><strong>Aporte:</strong> proporciona conocimientos previos, experiencias y estrategias.</li>
+            <li><strong>Ejemplo cotidiano:</strong> recordar los pasos para realizar un procedimiento académico o clínico.</li>
+          </ul>
+        </article>
+        <article class="card process-card">
+          <span class="pill activator">Activador de la conducta</span>
+          <h3>Motivación</h3>
+          <p>La motivación es un proceso activador que impulsa, dirige y sostiene la conducta hacia una meta. No solo inicia la acción, sino que también determina la persistencia, la intensidad del esfuerzo y el sentido que la persona atribuye a una tarea. En contextos de aprendizaje o intervención, la motivación influye en la disposición para usar recursos cognitivos.</p>
+          <ul class="clean">
+            <li><strong>Función:</strong> energizar y orientar la conducta.</li>
+            <li><strong>Aporte:</strong> favorece la iniciativa, la perseverancia y el compromiso.</li>
+            <li><strong>Ejemplo cotidiano:</strong> mantener el esfuerzo para comprender un tema difícil o alcanzar una meta personal.</li>
+          </ul>
+        </article>
+        <article class="card process-card">
+          <span class="pill superior">Proceso superior</span>
+          <h3>Pensamiento</h3>
+          <p>El pensamiento es un proceso psicológico superior que permite analizar, interpretar, razonar, resolver problemas y tomar decisiones. Implica manipular información, establecer relaciones, formular hipótesis y evaluar alternativas. Autores como Vigotsky (2021) y Jara (2012) destacan su relación con el lenguaje, la cultura y la construcción de conocimiento.</p>
+          <ul class="clean">
+            <li><strong>Función:</strong> elaborar información y generar respuestas adaptativas.</li>
+            <li><strong>Aporte:</strong> permite planificar, decidir y resolver situaciones complejas.</li>
+            <li><strong>Ejemplo cotidiano:</strong> evaluar opciones ante un problema y elegir la alternativa más adecuada.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="reflexion">
+      <div class="section-title"><span class="badge">2</span><h2>Texto reflexivo: importancia en la formación del psicólogo</h2></div>
+      <div class="card">
+        <div class="handwritten" aria-label="Texto reflexivo">
+          <p>Estudiar los procesos psicológicos de memoria, motivación y pensamiento es fundamental en mi formación como psicólogo, porque me permite comprender que la conducta humana no surge de manera aislada, sino como resultado de una interacción dinámica entre diferentes funciones mentales. La memoria me ayuda a entender cómo las personas construyen su historia, aprenden de la experiencia y utilizan conocimientos previos para enfrentar nuevas situaciones. La motivación, por su parte, me enseña a reconocer qué impulsa a una persona a actuar, persistir o abandonar una meta, lo cual es clave para comprender sus decisiones y su bienestar.</p>
+          <p>El pensamiento, como proceso psicológico superior, amplía esta comprensión al mostrar cómo los seres humanos analizan la realidad, resuelven problemas y toman decisiones. En mi proceso formativo, reconocer la relación entre estos procesos me brinda herramientas para observar con mayor sensibilidad las necesidades de las personas, evitar explicaciones simplistas y promover intervenciones más integrales. Comprender estas funciones no solo fortalece mi conocimiento teórico, sino que también orienta mi compromiso ético y profesional para acompañar a otros con rigor, empatía y responsabilidad.</p>
+          <p class="signature">Nombre del estudiante: ____________________ &nbsp;&nbsp; Fecha: ____________________</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="integracion">
+      <div class="section-title"><span class="badge">3</span><h2>Integración entre procesos básicos, activadores y superiores</h2></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>¿Cómo influyen los procesos básicos en los activadores y superiores?</h3>
+          <p>Los procesos psicológicos básicos, como la memoria, constituyen la base informativa sobre la cual operan los procesos activadores y superiores. La memoria recupera experiencias, conocimientos y aprendizajes previos que permiten a la motivación otorgar valor a una meta y al pensamiento evaluar alternativas. A su vez, la motivación modula la atención y el esfuerzo con que se codifica o recupera información, mientras que el pensamiento organiza y transforma esos contenidos para resolver problemas.</p>
+          <p>Esta interacción puede evidenciarse en una tarea académica como preparar una exposición. La memoria permite recuperar conceptos y ejemplos estudiados; la motivación sostiene el interés por comunicar bien la información; y el pensamiento organiza el discurso, selecciona argumentos y adapta el mensaje al público. Si alguno de estos procesos se debilita, el desempeño global se ve afectado: sin memoria hay poca información disponible, sin motivación disminuye la persistencia, y sin pensamiento la información no se estructura adecuadamente.</p>
+        </div>
+        <div class="card">
+          <h3>Naturaleza interdependiente</h3>
+          <p>La relación entre memoria, motivación y pensamiento es interdependiente porque cada proceso influye y es influido por los otros. No funcionan como compartimentos separados, sino como componentes de un sistema dinámico. La memoria alimenta el pensamiento, el pensamiento puede dar sentido a una meta y fortalecer la motivación, y la motivación favorece la codificación, recuperación y uso estratégico de la información.</p>
+          <div class="callout">
+            <strong>Idea clave:</strong> en tareas cognitivas de alto nivel, el rendimiento no depende de un solo proceso, sino de la coordinación eficiente entre procesos básicos, activadores y superiores.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="caso">
+      <div class="section-title"><span class="badge">4</span><h2>Caso práctico: integración en una tarea cognitiva de alto nivel</h2></div>
+      <div class="card case">
+        <h3>Caso: intervención psicoeducativa ante dificultades de adaptación académica</h3>
+        <p><strong>Situación:</strong> una estudiante universitaria de primer semestre presenta dificultades para organizar su tiempo, se siente desmotivada tras obtener bajas calificaciones y considera abandonar una materia. Un psicólogo en formación la orienta en una sesión psicoeducativa para diseñar un plan de estudio y afrontamiento.</p>
+        <ol class="steps">
+          <li><strong>Memoria (proceso básico):</strong> la estudiante recupera información sobre estrategias que le funcionaron en el colegio, recuerda los temas evaluados, identifica errores cometidos en exámenes anteriores y reconoce momentos en los que logró aprender con éxito. El psicólogo también activa su memoria de trabajo al pedirle que mantenga presentes objetivos, horarios y prioridades.</li>
+          <li><strong>Motivación (activador de la conducta):</strong> a partir de la exploración de sus metas personales, la estudiante redefine el sentido de la materia dentro de su proyecto profesional. Se establecen metas pequeñas y alcanzables, lo que incrementa la autoeficacia, la persistencia y la disposición para implementar cambios.</li>
+          <li><strong>Pensamiento (proceso superior):</strong> la estudiante analiza las causas de su dificultad, compara alternativas de estudio, planifica un horario realista, evalúa consecuencias y toma decisiones. Utiliza razonamiento lógico para priorizar tareas y pensamiento reflexivo para modificar creencias negativas como “no soy capaz”.</li>
+          <li><strong>Integración:</strong> la tarea cognitiva de alto nivel —diseñar un plan de estudio adaptativo— solo se completa cuando los tres procesos interactúan. La memoria aporta datos y experiencias; la motivación impulsa la acción; el pensamiento organiza la solución. El resultado es una conducta más adaptativa y orientada a metas.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="graficos">
+      <div class="section-title"><span class="badge">5</span><h2>Gráficos y recursos visuales</h2></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Gráfico 1: Diagrama de interdependencia</h3>
+          <svg class="graphic" viewBox="0 0 760 420" role="img" aria-label="Diagrama de interdependencia entre memoria, motivación y pensamiento">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient>
+              <linearGradient id="g2" x1="0" x2="1"><stop offset="0%" stop-color="#ffedd5"/><stop offset="100%" stop-color="#fed7aa"/></linearGradient>
+              <linearGradient id="g3" x1="0" x2="1"><stop offset="0%" stop-color="#ccfbf1"/><stop offset="100%" stop-color="#99f6e4"/></linearGradient>
+            </defs>
+            <rect width="760" height="420" fill="#ffffff"/>
+            <circle cx="380" cy="210" r="72" fill="#1d4ed8" opacity="0.12"/>
+            <circle cx="380" cy="210" r="52" fill="#1d4ed8"/>
+            <text x="380" y="204" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Conducta</text>
+            <text x="380" y="226" text-anchor="middle" fill="#dbeafe" font-size="13">adaptativa</text>
+
+            <circle cx="190" cy="120" r="78" fill="url(#g1)" stroke="#60a5fa"/>
+            <text x="190" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#1e3a8a">Memoria</text>
+            <text x="190" y="136" text-anchor="middle" font-size="13" fill="#334155">Proceso básico</text>
+            <text x="190" y="156" text-anchor="middle" font-size="12" fill="#334155">Codifica · almacena · recupera</text>
+
+            <circle cx="570" cy="120" r="78" fill="url(#g2)" stroke="#fb923c"/>
+            <text x="570" y="112" text-anchor="middle" font-size="22" font-weight="700" fill="#9a3412">Motivación</text>
+            <text x="570" y="136" text-anchor="middle" font-size="13" fill="#334155">Activador conductual</text>
+            <text x="570" y="156" text-anchor="middle" font-size="12" fill="#334155">Energiza · dirige · sostiene</text>
+
+            <circle cx="380" cy="320" r="78" fill="url(#g3)" stroke="#2dd4bf"/>
+            <text x="380" y="312" text-anchor="middle" font-size="22" font-weight="700" fill="#115e59">Pensamiento</text>
+            <text x="380" y="336" text-anchor="middle" font-size="13" fill="#334155">Proceso superior</text>
+            <text x="380" y="356" text-anchor="middle" font-size="12" fill="#334155">Analiza · decide · resuelve</text>
+
+            <path d="M255 150 L505 150" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+            <path d="M505 150 L255 150" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+            <path d="M235 185 L335 265" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+            <path d="M335 265 L235 185" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+            <path d="M525 185 L425 265" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+            <path d="M425 265 L525 185" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+            <path d="M250 155 L335 190" stroke="#1d4ed8" stroke-width="4" fill="none" marker-end="url(#arrowB)"/>
+            <path d="M510 155 L425 190" stroke="#1d4ed8" stroke-width="4" fill="none" marker-end="url(#arrowB)"/>
+            <path d="M380 260 L380 235" stroke="#1d4ed8" stroke-width="4" fill="none" marker-end="url(#arrowB)"/>
+
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+              <marker id="arrowB" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker>
+            </defs>
+
+            <text x="380" y="42" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Interdependencia para tareas cognitivas de alto nivel</text>
+          </svg>
+          <p class="caption"><strong>Figura 1.</strong> Diagrama de interdependencia entre memoria, motivación y pensamiento. Elaboración propia.</p>
+        </div>
+        <div class="card">
+          <h3>Gráfico 2: Cuadro comparativo</h3>
+          <svg class="graphic" viewBox="0 0 760 420" role="img" aria-label="Cuadro comparativo de memoria, motivación y pensamiento">
+            <rect width="760" height="420" fill="#fff"/>
+            <text x="380" y="42" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Comparación funcional de los procesos seleccionados</text>
+            <rect x="40" y="70" width="680" height="52" fill="#eff6ff" stroke="#cbd5e1"/>
+            <rect x="40" y="122" width="680" height="82" fill="#fff" stroke="#cbd5e1"/>
+            <rect x="40" y="204" width="680" height="82" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="40" y="286" width="680" height="82" fill="#fff" stroke="#cbd5e1"/>
+            <line x1="220" y1="70" x2="220" y2="368" stroke="#cbd5e1"/>
+            <line x1="400" y1="70" x2="400" y2="368" stroke="#cbd5e1"/>
+            <line x1="580" y1="70" x2="580" y2="368" stroke="#cbd5e1"/>
+            <g font-size="14" fill="#1e3a8a" font-weight="700">
+              <text x="130" y="102" text-anchor="middle">Criterio</text>
+              <text x="310" y="102" text-anchor="middle">Memoria</text>
+              <text x="490" y="102" text-anchor="middle">Motivación</text>
+              <text x="650" y="102" text-anchor="middle">Pensamiento</text>
+            </g>
+            <g font-size="13" fill="#334155">
+              <text x="130" y="155" text-anchor="middle" font-weight="700">Tipo</text>
+              <text x="310" y="155" text-anchor="middle">Básico</text>
+              <text x="490" y="155" text-anchor="middle">Activador</text>
+              <text x="650" y="155" text-anchor="middle">Superior</text>
+
+              <text x="130" y="237" text-anchor="middle" font-weight="700">Función central</text>
+              <text x="310" y="229" text-anchor="middle">Codificar, almacenar</text><text x="310" y="247" text-anchor="middle">y recuperar información</text>
+              <text x="490" y="229" text-anchor="middle">Impulsar, dirigir</text><text x="490" y="247" text-anchor="middle">y sostener la conducta</text>
+              <text x="650" y="229" text-anchor="middle">Analizar, razonar</text><text x="650" y="247" text-anchor="middle">y decidir</text>
+
+              <text x="130" y="319" text-anchor="middle" font-weight="700">Aporte a la tarea</text>
+              <text x="310" y="311" text-anchor="middle">Aporta experiencia</text><text x="310" y="329" text-anchor="middle">y datos previos</text>
+              <text x="490" y="311" text-anchor="middle">Aporta energía</text><text x="490" y="329" text-anchor="middle">y persistencia</text>
+              <text x="650" y="311" text-anchor="middle">Aporta estrategia</text><text x="650" y="329" text-anchor="middle">y solución</text>
+            </g>
+          </svg>
+          <p class="caption"><strong>Figura 2.</strong> Cuadro comparativo de los procesos psicológicos seleccionados. Elaboración propia.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="actividad">
+      <div class="section-title"><span class="badge">6</span><h2>Actividad interactiva: Misión Cognitiva</h2></div>
+      <div class="activity">
+        <p><strong>Descripción:</strong> “Misión Cognitiva” es una trivia breve y concreta que simula una situación de estudio. El participante debe recuperar información, mantener la motivación ante el reto y usar el razonamiento para tomar decisiones adecuadas.</p>
+        <div class="grid-2">
+          <div>
+            <h3>Objetivo</h3>
+            <p>Experimentar cómo la memoria, la motivación y el pensamiento interactúan durante la resolución de una tarea cognitiva breve.</p>
+            <h3>Reglas</h3>
+            <ul class="clean">
+              <li>Lee cada situación y selecciona una respuesta.</li>
+              <li>Recibirás retroalimentación inmediata.</li>
+              <li>Al final obtendrás un puntaje y una reflexión sobre la integración de los procesos.</li>
+              <li>La actividad puede realizarse individualmente o en grupo.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Lo que evalúa cada reto</h3>
+            <table>
+              <thead><tr><th>Reto</th><th>Proceso principal</th></tr></thead>
+              <tbody>
+                <tr><td>Recuperar información</td><td>Memoria</td></tr>
+                <tr><td>Persistir ante la dificultad</td><td>Motivación</td></tr>
+                <tr><td>Elegir la mejor estrategia</td><td>Pensamiento</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="question-box" id="quiz">
+          <div id="quiz-status" style="color:var(--muted); font-weight:600;">Pregunta 1 de 3</div>
+          <h3 id="quiz-question" style="margin:.4rem 0;"></h3>
+          <p id="quiz-context" style="margin-top:0;"></p>
+          <div class="options" id="quiz-options"></div>
+          <div class="feedback" id="quiz-feedback"></div>
+          <div class="meter" aria-hidden="true"><span id="quiz-meter"></span></div>
+          <div class="controls">
+            <button class="primary" id="next-btn" type="button">Siguiente reto</button>
+            <button class="secondary" id="restart-btn" type="button">Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:1rem;">
+          <strong>Explicación argumentada:</strong> durante la actividad, la memoria permite recuperar conceptos y reconocer la información presentada; la motivación influye en la disposición a continuar, responder y tolerar el error; y el pensamiento posibilita analizar las opciones, razonar la respuesta y tomar decisiones. La interacción de estos procesos demuestra que una tarea cognitiva, incluso breve, requiere coordinación entre la base informativa, la activación conductual y la elaboración mental.
+        </div>
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="section-title"><span class="badge">7</span><h2>Video: elaboración propia</h2></div>
+      <div class="card">
+        <p>Video de elaboración propia sobre la integración de la memoria, la motivación y el pensamiento en la vida diaria.</p>
+        <div style="position:relative;width:100%;padding-bottom:56.25%;border-radius:14px;overflow:hidden;background:#0f172a;border:1px solid #dbe4f0;">
+          <iframe
+            src="https://drive.google.com/file/d/1dzke89kIgpqVl8xbwNHD-y4md8BIi-Wc/preview"
+            title="Video: Memoria, Motivación y Pensamiento"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;">
+          </iframe>
+        </div>
+        <p class="caption"><strong>Video 1.</strong> Integración de la memoria, la motivación y el pensamiento. Elaboración propia.</p>
+      </div>
+    </section>
+
+    <section id="conclusiones">
+      <div class="section-title"><span class="badge">8</span><h2>Reflexión final y conclusiones</h2></div>
+      <div class="card">
+        <p>El análisis de la memoria, la motivación y el pensamiento permite comprender que la vida psicológica humana funciona como un sistema articulado. La memoria proporciona la base de la experiencia, la motivación impulsa la acción con sentido, y el pensamiento transforma la información en decisiones y estrategias. Su integración es visible en actividades cotidianas como estudiar, planear, resolver problemas o adaptarse a cambios.</p>
+        <p>Para la psicología, esta mirada integradora es esencial porque evita reducir la conducta a un solo factor. En la práctica profesional, valorar la interacción entre procesos básicos, activadores y superiores favorece intervenciones más completas, éticas y contextualizadas, orientadas a comprender a la persona en su totalidad y a promover su bienestar.</p>
+        <div class="callout good">
+          <strong>Conclusión central:</strong> la memoria, la motivación y el pensamiento no operan de forma aislada; su interdependencia explica cómo las personas aprenden, se movilizan y toman decisiones en contextos reales.
+        </div>
+      </div>
+    </section>
+
+    <section id="referencias">
+      <div class="section-title"><span class="badge">9</span><h2>Referencias bibliográficas (APA 7)</h2></div>
+      <div class="card">
+        <ol class="refs">
+          <li>Almansa, P. (2012). Qué es el pensamiento creativo. <em>Index de Enfermería, 21</em>(3), 165–168. https://dx.doi.org/10.4321/S1132-12962012000200012</li>
+          <li>Ardila, R. (2011). Inteligencia. ¿Qué sabemos y qué nos falta por investigar? <em>Revista de la Academia Colombiana de Ciencias Exactas, Físicas y Naturales, 35</em>(134), 97–103. http://www.scielo.org.co/pdf/racefn/v35n134/v35n134a09.pdf</li>
+          <li>Ballesteros Jiménez, S. (2014). <em>Habilidades cognitivas básicas: Formación y deterioro</em>. UNED - Universidad Nacional de Educación a Distancia. https://elibro-net.bibliotecavirtual.unad.edu.co/es/ereader/unad/48756</li>
+          <li>Jara, V. (2012). Desarrollo del pensamiento y teorías cognitivas para enseñar a pensar y producir conocimientos. <em>Sophia, Colección de Filosofía de la Educación, 12</em>, 53–66. https://www.redalyc.org/articulo.oa?id=441846101004</li>
+          <li>Vigotsky, L. S. (2021). <em>Pensamiento y lenguaje</em>. Editorial Pueblo y Educación.</li>
+          <li>Montalvo, S. (2025). <em>Generalidades de los procesos psicológicos</em> [Objeto virtual de información]. Repositorio Institucional UNAD. https://repository.unad.edu.co/handle/10596/76082</li>
+        </ol>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p><strong>Wiki académica</strong> — Integración de los procesos psicológicos en la vida diaria: memoria, motivación y pensamiento.</p>
+  </footer>
+
+  <script>
+    const quizData = [
+      {
+        status: 'Pregunta 1 de 3 · Memoria',
+        question: '¿Qué acción representa mejor el uso de la memoria en una tarea académica?',
+        context: 'Estás preparando una exposición y necesitas apoyarte en lo aprendido previamente.',
+        options: [
+          { text: 'Recuperar conceptos, ejemplos y experiencias previas para fundamentar la exposición.', correct: true, feedback: 'Correcto. La memoria codifica, almacena y recupera información que sirve de base para nuevas tareas.' },
+          { text: 'Elegir la meta solo porque otros esperan que lo hagas.', correct: false, feedback: 'Esa opción se relaciona más con la motivación externa, no con la función principal de la memoria.' },
+          { text: 'Diseñar una nueva estrategia sin usar información previa.', correct: false, feedback: 'El pensamiento participa, pero sin memoria se pierde la base informativa necesaria.' }
+        ]
+      },
+      {
+        status: 'Pregunta 2 de 3 · Motivación',
+        question: '¿Qué respuesta refleja mejor el rol de la motivación?',
+        context: 'Tras una calificación baja, debes decidir cómo continuar con la materia.',
+        options: [
+          { text: 'Abandonar la tarea porque exige esfuerzo.', correct: false, feedback: 'Esto indica baja motivación o desregulación ante la dificultad.' },
+          { text: 'Establecer una meta clara y mantener el esfuerzo para mejorar el desempeño.', correct: true, feedback: 'Correcto. La motivación energiza, dirige y sostiene la conducta hacia una meta.' },
+          { text: 'Recordar exactamente todas las preguntas del examen.', correct: false, feedback: 'Eso corresponde principalmente a la memoria.' }
+        ]
+      },
+      {
+        status: 'Pregunta 3 de 3 · Pensamiento',
+        question: '¿Cuál opción evidencia pensamiento como proceso superior?',
+        context: 'Debes organizar un plan de estudio para mejorar tu rendimiento.',
+        options: [
+          { text: 'Analizar causas, comparar alternativas y seleccionar la estrategia más adecuada.', correct: true, feedback: 'Correcto. El pensamiento permite razonar, planificar, decidir y resolver problemas.' },
+          { text: 'Sentir entusiasmo por estudiar sin planear acciones.', correct: false, feedback: 'El entusiasmo se relaciona con la motivación, pero falta la elaboración cognitiva.' },
+          { text: 'Guardar apuntes sin revisarlos ni utilizarlos.', correct: false, feedback: 'Almacenar información es insuficiente si no hay procesamiento y uso estratégico.' }
+        ]
+      }
+    ];
+
+    let quizIndex = 0;
+    let score = 0;
+    let answered = false;
+    const statusEl = document.getElementById('quiz-status');
+    const questionEl = document.getElementById('quiz-question');
+    const contextEl = document.getElementById('quiz-context');
+    const optionsEl = document.getElementById('quiz-options');
+    const feedbackEl = document.getElementById('quiz-feedback');
+    const meterEl = document.getElementById('quiz-meter');
+    const nextBtn = document.getElementById('next-btn');
+    const restartBtn = document.getElementById('restart-btn');
+
+    function renderQuiz() {
+      const q = quizData[quizIndex];
+      statusEl.textContent = q.status;
+      questionEl.textContent = q.question;
+      contextEl.textContent = q.context;
+      optionsEl.innerHTML = '';
+      feedbackEl.textContent = '';
+      feedbackEl.style.color = '#334155';
+      answered = false;
+      nextBtn.textContent = quizIndex === quizData.length - 1 ? 'Ver resultado' : 'Siguiente reto';
+      meterEl.style.width = ((quizIndex) / quizData.length * 100) + '%';
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => selectOption(btn, opt));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(btn, opt) {
+      if (answered) return;
+      answered = true;
+      const buttons = optionsEl.querySelectorAll('.opt');
+      buttons.forEach(b => b.disabled = true);
+      btn.classList.add(opt.correct ? 'correct' : 'wrong');
+      if (opt.correct) score++;
+      feedbackEl.textContent = opt.feedback;
+      feedbackEl.style.color = opt.correct ? '#065f46' : '#991b1b';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (!answered) {
+        feedbackEl.textContent = 'Selecciona una respuesta antes de continuar.';
+        feedbackEl.style.color = '#9a3412';
+        return;
+      }
+      if (quizIndex < quizData.length - 1) {
+        quizIndex++;
+        renderQuiz();
+      } else {
+        meterEl.style.width = '100%';
+        statusEl.textContent = 'Resultado final';
+        questionEl.textContent = `Obtuviste ${score} de ${quizData.length} respuestas correctas.`;
+        contextEl.textContent = 'Reflexión: la memoria aporta información, la motivación sostiene el esfuerzo y el pensamiento organiza la decisión. La integración de los tres procesos hace posible un desempeño adaptativo.';
+        optionsEl.innerHTML = '';
+        feedbackEl.textContent = score === 3 ? 'Excelente integración de los procesos psicológicos.' : 'Buen intento. Revisa cómo cada proceso contribuye a la tarea cognitiva.';
+        feedbackEl.style.color = '#1d4ed8';
+        nextBtn.textContent = 'Completado';
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      quizIndex = 0; score = 0; answered = false; renderQuiz();
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
